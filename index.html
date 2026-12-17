@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الرؤية الحاسوبية | Computer Vision Lab — المبرمج مرتضى</title>
+<meta name="description" content="مختبر رؤية حاسوبية حقيقي بالمتصفح: حواف Sobel، عتبة Otsu، تجزئة K-Means، هيستوغرام ومعادلة، مورفولوجيا. Real in-browser computer vision lab by Programmer Mortada.">
+<style>
+:root{--bg:#060a18;--bg2:#0c1230;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef2ff;--mut:#9fb0d8;--acc:#22d3ee;--acc2:#a78bfa;--acc3:#34d399;--warn:#fbbf24;--bad:#fb7185;--red:#ef4444;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(167,139,250,.35),transparent 60%),radial-gradient(800px 500px at 5% 0%,rgba(34,211,238,.28),transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(167,139,250,.3));border:1px solid var(--line);display:grid;place-items:center;backdrop-filter:blur(8px)}
+.logo svg{width:42px;height:42px}
+h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.25;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-top:4px;font-size:14px}
+.credit{font-weight:700;color:#fff}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:9px 16px;border-radius:999px;cursor:pointer;font-size:14px;transition:transform .18s,background .18s,box-shadow .18s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn.primary{background:linear-gradient(135deg,#0369a1,#7c3aed);border:none;font-weight:700}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.35);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.dash{margin-top:14px;border:1px solid rgba(34,211,238,.4)}
+.dash h2,.card h2{margin:0 0 6px;font-size:19px;display:flex;gap:9px;align-items:center}
+.hint{color:var(--mut);font-size:13px;margin:0 0 12px;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:11px}
+.kpi{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center;transition:transform .2s}
+.kpi:hover{transform:translateY(-3px) scale(1.02)}
+.kpi .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .l{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.5}
+.kpi .ic{font-size:19px;display:block;margin-bottom:2px;animation:floaty 3s ease-in-out infinite}
+.kpi:hover .ic{animation:bounce .55s ease}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bounce{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+.swatchdot{display:inline-block;width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,.5);vertical-align:-3px;margin-inline-end:6px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 5px}
+input,select{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 12px;font-size:14px;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+input[type=range]{accent-color:#22d3ee;padding:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:120px}
+.row .btn{flex:0 0 auto}
+.drop{border:2px dashed rgba(34,211,238,.45);border-radius:16px;padding:22px;text-align:center;color:var(--mut);line-height:1.9;transition:all .2s;background:rgba(34,211,238,.05)}
+.drop.over{border-color:var(--acc3);background:rgba(52,211,153,.12);transform:scale(1.01)}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(rgba(255,255,255,.06) 0 25%,rgba(0,0,0,.25) 0 50%) 0 0/22px 22px;border:1px solid var(--line);min-height:180px;display:grid;place-items:center}
+.stage canvas{display:block;max-width:100%;height:auto}
+#cmpWrap{position:relative;width:100%}
+#resCanvas{width:100%}
+#srcCanvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;top:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;z-index:3;pointer-events:none}
+.tag.before{left:10px}.tag.after{right:10px}
+#cmpRange{position:absolute;left:0;right:0;bottom:8px;width:calc(100% - 24px);margin:0 12px;z-index:4;direction:ltr}
+#cmpRange2{direction:ltr}
+input[type=range]{min-height:32px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
+.op{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);border-radius:14px;padding:11px 8px;cursor:pointer;font-size:13px;text-align:center;transition:all .18s;font-family:inherit}
+.op .ic{font-size:21px;display:block;margin-bottom:4px;transition:transform .25s}
+.op:hover{transform:translateY(-2px);background:rgba(255,255,255,.11)}
+.op:hover .ic{transform:scale(1.3) rotate(-6deg)}
+.op.on{background:linear-gradient(135deg,rgba(8,145,178,.55),rgba(124,58,237,.55));border-color:var(--acc);font-weight:700;box-shadow:0 8px 22px rgba(34,211,238,.25)}
+.op.on .ic{animation:bounce .55s ease}
+.palette{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.pal{flex:1;min-width:86px;border-radius:13px;padding:10px;border:1px solid var(--line);text-align:center;font-size:12px;font-variant-numeric:tabular-nums;animation:rise .4s ease both}
+.pal .chip{height:38px;border-radius:9px;margin-bottom:7px;border:1px solid rgba(255,255,255,.35)}
+.bar{height:9px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc3));transition:width .7s cubic-bezier(.2,.9,.3,1)}
+canvas.chart{width:100%;height:190px;display:block}
+.log{max-height:170px;overflow:auto;font-size:12.5px;color:var(--mut);line-height:1.9;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);line-height:1.8}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 17px;border-radius:999px;cursor:pointer;font-size:14px;transition:all .2s;font-family:inherit}
+.tab:hover{transform:translateY(-2px)}
+.tab.on{background:linear-gradient(135deg,#0369a1,#7c3aed);color:#fff;font-weight:700;border-color:transparent}
+.pane{display:none}.pane.on{display:block;animation:rise .45s ease both}
+footer{color:var(--mut);text-align:center;font-size:13px;margin-top:26px;line-height:1.9}
+.pill{display:inline-block;background:rgba(52,211,153,.15);color:var(--acc3);border:1px solid rgba(52,211,153,.4);border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700}
+.formula{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:Consolas,monospace;font-size:13px;line-height:1.9;direction:ltr;text-align:left;overflow-x:auto;white-space:pre-wrap}
+video#cam{width:100%;border-radius:14px;display:none;border:1px solid var(--line)}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 55%,#b91c1c);box-shadow:0 12px 32px rgba(239,68,68,.5);z-index:60;transition:transform .2s;animation:bob 3.2s ease-in-out infinite}
+#sabBtn:hover{transform:scale(1.09)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.eye{position:absolute;top:24px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:14px}.eye.r{inset-inline-end:14px}
+.pupil{position:absolute;width:8px;height:8px;background:#111;border-radius:50%;top:5px;left:3.5px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 130px));display:none;flex-direction:column;background:rgba(13,18,40,.96);border:1px solid rgba(239,68,68,.45);border-radius:20px;z-index:61;box-shadow:0 24px 60px rgba(0,0,0,.6);backdrop-filter:blur(14px);overflow:hidden}
+#sabPanel.open{display:flex;animation:pop .3s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+#sabHead{padding:14px 16px;background:linear-gradient(135deg,rgba(239,68,68,.35),rgba(124,58,237,.3));display:flex;justify-content:space-between;align-items:center}
+#sabMsgs{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:rise .35s ease both}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#0369a1,#7c3aed);border-end-end-radius:4px}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid var(--line);border-end-start-radius:4px}
+#sabQuick{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+#sabQuick button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+#sabQuick button:hover{background:rgba(239,68,68,.3)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.icon{width:24px;height:24px;flex:0 0 auto}
+.pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.75}}
+.iris{animation:iris 4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes iris{0%,100%{transform:translateX(0)}25%{transform:translateX(2.4px)}75%{transform:translateX(-2.4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:640px){input,select{font-size:16px}.btn,.tab,.btn.small{min-height:44px}#sabQuick button{min-height:44px;padding:8px 13px}.card{padding:14px}}
+#imgInfo,.log div{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M4 24C10 12 17 7 24 7s14 5 20 17c-6 12-13 17-20 17S10 36 4 24Z" stroke="#22d3ee" stroke-width="3"/><circle class="iris" cx="24" cy="24" r="8" stroke="#a78bfa" stroke-width="3"/><circle class="pulse" cx="24" cy="24" r="3.2" fill="#34d399"/></svg></div>
+    <div>
+      <h1 data-i="title"></h1>
+      <div class="sub"><span data-i="subtitle"></span> · <span class="credit" data-i="credit"></span></div>
+    </div>
+  </div>
+  <button id="langBtn" class="btn" type="button">English</button>
+</header>
+
+<section class="card dash">
+  <h2><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1" fill="#22d3ee"><animate attributeName="height" values="8;13;8" dur="2.2s" repeatCount="indefinite"/><animate attributeName="y" values="12;7;12" dur="2.2s" repeatCount="indefinite"/></rect><rect x="10" y="7" width="4" height="13" rx="1" fill="#a78bfa"><animate attributeName="height" values="13;8;13" dur="2.2s" repeatCount="indefinite"/><animate attributeName="y" values="7;12;7" dur="2.2s" repeatCount="indefinite"/></rect><rect x="17" y="10" width="4" height="10" rx="1" fill="#34d399"><animate attributeName="height" values="10;15;10" dur="2.2s" repeatCount="indefinite"/><animate attributeName="y" values="10;5;10" dur="2.2s" repeatCount="indefinite"/></rect></svg><span data-i="dashTitle"></span></h2>
+  <p class="hint" data-i="dashHint"></p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<div class="tabs" id="tabs" role="tablist">
+  <button class="tab on" type="button" role="tab" id="tabBtnLab" aria-selected="true" aria-controls="paneLab" data-pane="paneLab" data-i="tabLab"></button>
+  <button class="tab" type="button" role="tab" aria-selected="false" id="tabBtnHist" aria-controls="paneHist" data-pane="paneHist" data-i="tabHist"></button>
+  <button class="tab" type="button" role="tab" aria-selected="false" id="tabBtnHow" aria-controls="paneHow" data-pane="paneHow" data-i="tabHow"></button>
+</div>
+
+<section class="pane on" id="paneLab" role="tabpanel" aria-labelledby="tabBtnLab">
+<div class="grid">
+  <div class="card">
+    <h2>🖼️ <span data-i="imgTitle"></span></h2>
+    <p class="hint" data-i="imgHint"></p>
+    <div class="drop" id="drop">
+      <div data-i="dropText"></div>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <label class="btn primary" style="margin:0"><span data-i="upload"></span><input id="fileIn" type="file" accept="image/*" class="sr-only"></label>
+        <button class="btn" id="camBtn" type="button" data-i="camera"></button>
+        <button class="btn" id="patternBtn" type="button" data-i="pattern"></button>
+      </div>
+    </div>
+    <video id="cam" playsinline muted></video>
+    <div class="row" id="camRow" style="display:none;margin-top:10px">
+      <button class="btn primary" id="shotBtn" type="button" data-i="shot"></button>
+      <button class="btn" id="camStopBtn" type="button" data-i="camStop"></button>
+    </div>
+    <div id="imgInfo" class="hint" style="margin-top:12px" role="status"></div>
+    <div class="stage" id="stage">
+      <div class="empty" id="stageEmpty" data-i="stageEmpty" style="border:none"></div>
+      <div id="cmpWrap" style="display:none">
+        <canvas id="resCanvas" role="img" aria-label="Result image"></canvas>
+        <canvas id="srcCanvas" role="img" aria-label="Source image"></canvas>
+        <span class="tag before" data-i="before"></span>
+        <span class="tag after" data-i="after"></span>
+        <input id="cmpRange" type="range" min="0" max="100" value="50" aria-label="compare">
+      </div>
+    </div>
+    <label for="cmpRange2" data-i="compareLbl"></label>
+    <input id="cmpRange2" type="range" min="0" max="100" value="50">
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="chainBtn" type="button" data-i="chain"></button>
+      <button class="btn" id="resetBtn" type="button" data-i="reset"></button>
+      <button class="btn primary" id="dlBtn" type="button" data-i="download"></button>
+      <button class="btn" id="jsonBtn" type="button" data-i="exportJson"></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧠 <span data-i="opsTitle"></span></h2>
+    <p class="hint" data-i="opsHint"></p>
+    <div class="ops" id="ops"></div>
+    <div id="params"></div>
+    <div id="opInfo" class="hint" style="margin-top:14px" role="status"></div>
+    <h2 style="margin-top:18px">📜 <span data-i="logTitle"></span></h2>
+    <div class="log" id="log" aria-live="polite"></div>
+  </div>
+</div>
+</section>
+
+<section class="pane" id="paneHist" role="tabpanel" aria-labelledby="tabBtnHist">
+<div class="grid">
+  <div class="card">
+    <h2>📊 <span data-i="histTitle"></span></h2>
+    <p class="hint" data-i="histHint"></p>
+    <canvas class="chart" id="histCanvas" width="640" height="190" role="img" aria-label="Brightness and RGB histogram"></canvas>
+    <div class="hint" id="histLegend"></div>
+    <div id="histInfo" class="hint" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>🎨 <span data-i="palTitle"></span></h2>
+    <p class="hint" data-i="palHint"></p>
+    <div class="palette" id="palette"><div class="empty" data-i="palEmpty" style="flex:1"></div></div>
+  </div>
+</div>
+</section>
+
+<section class="pane" id="paneHow" role="tabpanel" aria-labelledby="tabBtnHow">
+<div class="card" style="margin-top:16px">
+  <h2>🔬 <span data-i="howTitle"></span></h2>
+  <p class="hint" data-i="howHint"></p>
+  <div id="howBody"></div>
+</div>
+</section>
+
+<footer><span data-i="credit"></span> · <span data-i="footerNote"></span></footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><b data-i="sabName"></b><button id="sabClose" class="btn small" type="button" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabIn" aria-label="Sabouna AI" type="text" autocomplete="off"><button class="btn primary" type="submit" data-i="send"></button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const LUM=(r,g,b)=>0.299*r+0.587*g+0.114*b;
+const I18N={
+ar:{title:"مختبر الرؤية الحاسوبية",subtitle:"هندسة ذكاء اصطناعي — معالجة صور حقيقية بالكامل في متصفحك",credit:"المبرمج مرتضى / Programmer Mortada",
+dashTitle:"لوحة التحكم الحية",dashHint:"مؤشرات حقيقية محسوبة من بكسلات النتيجة المعالَجة (≤900px): كثافة الحواف نسبة البكسلات بقفزة سطوع Sobel فوق 40، واللون الغالب متوسط أكبر مجموعة لونية متقاربة. تتحدث فوراً مع كل تغيير، وصورتك لا تغادر جهازك أبداً.",
+tabLab:"المختبر",tabHist:"الهيستوغرام والألوان",tabHow:"كيف تعمل الخوارزميات؟",
+imgTitle:"الصورة",imgHint:"ارفع صورة حقيقية، أو التقط بالكاميرا، أو الصق من الحافظة (Ctrl+V)، أو جرّب نمط اختبار مولّداً محلياً (مرسوم بالكود ومُعلن كنمط اختبار، ليس صورة حقيقية). للسرعة تُعالج الصورة بحد أقصى 900 بكسل للضلع الأطول مع إظهار أبعادها الأصلية في اللوحة.",
+dropText:"اسحب صورتك وأفلتها هنا، أو:",upload:"📁 رفع صورة",camera:"📷 الكاميرا",pattern:"🧪 نمط اختبار مولّد",shot:"📸 التقاط",camStop:"إيقاف الكاميرا",
+stageEmpty:"لا صورة بعد — ارفع صورتك الحقيقية أو التقط بالكاميرا أو ولّد نمط الاختبار.",before:"قبل",after:"بعد",compareLbl:"منزلق المقارنة قبل/بعد",
+chain:"⛓️ اعتماد النتيجة كصورة جديدة (تسلسل)",reset:"↩️ العودة للأصلية",download:"⬇️ تنزيل النتيجة PNG",exportJson:"⬇️ تقرير JSON",
+opsTitle:"عمليات الرؤية الحاسوبية",opsHint:"كل عملية حساب حقيقي على البكسلات (Convolution / عتبات / تجميع K-Means)، ليست فلاتر تجميلية جاهزة. غيّر المعاملات وشاهد اللوحة والهيستوغرام يتحدثان.",
+logTitle:"سجل الأحداث",
+histTitle:"الهيستوغرام الحقيقي",histHint:"توزيع سطوع النتيجة الحالية (أعمدة) وقنوات R/G/B (خطوط) على نفس المقياس، محسوب من كل البكسلات ويتحرك مع كل تغيير.",
+palTitle:"لوحة الألوان الحقيقية",palHint:"أهم ألوان النتيجة الحالية بنسبها الفعلية من البكسلات (خارج K-Means تُجمَع الألوان المتقاربة ويُعرض متوسطها). مع K-Means هذه مراكز التجميع الحقيقية.",
+palEmpty:"ارفع صورة لتظهر ألوانها الحقيقية هنا.",
+howTitle:"كيف تعمل الخوارزميات فعلاً؟",howHint:"الصيغ الحقيقية المستخدمة في هذا المختبر — نفس أساسيات الرؤية الحاسوبية في الجامعات والشركات الأمريكية والأوروبية، ونادرة بالعربي تفاعلياً.",
+footerNote:"كل الحسابات محلية في متصفحك — لا تُرفع صورتك لأي خادم.",
+sabName:"صابونة AI 🔴",send:"إرسال",sabPh:"اسأل صابونة عن المشروع أو صورتك…",
+quick:["ما هذا المشروع؟","اشرح Sobel وOtsu","ما إحصائيات صورتي الحالية؟","كيف أستخدم المختبر؟"],
+sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح لك مختبر الرؤية الحاسوبية وأجيب عن صورتك الحالية هنا محلياً، والأسئلة العامة أرسلها لخادم صابونة. جرّب الأسئلة السريعة بالأسفل.",
+kpi:{dims:"الأبعاد الأصلية",mp:"ميغابكسل (أصلي)",mean:"متوسط السطوع",contrast:"التباين (انحراف معياري)",entropy:"الإنتروبيا (بت)",edge:"كثافة الحواف %",dom:"اللون الغالب",ms:"زمن المعالجة (ms)"},
+noImg:"—",loaded:(n,w,h,pw,ph)=>`الصورة: ${n} — الأصلية ${w}×${h}، وتُعالج عند ${pw}×${ph}.`,
+camErr:"تعذّر فتح الكاميرا (إذن مرفوض أو لا كاميرا). ارفع صورة بدلاً من ذلك — لن نخترع صورة.",
+fileErr:"هذا الملف ليس صورة صالحة. اختر PNG أو JPG أو WebP.",
+logOpen:"فُتح المختبر — بانتظار صورتك الحقيقية",
+logLoaded:n=>`حُمّلت الصورة: ${n}`,logOp:n=>`طُبّقت العملية: ${n}`,logChain:"اعتُمدت النتيجة كصورة مصدر جديدة للتسلسل",logReset:"عادت الصورة الأصلية",logPattern:"وُلّد نمط اختبار محلي (مرسوم بالكود، ليس صورة حقيقية)",logCam:"فُتحت الكاميرا",logShot:"التُقطت صورة من الكاميرا",logDl:"نُزّلت النتيجة PNG",logJson:"صُدّر تقرير JSON",logLang:"اللغة: عربي",
+histInfo:(m,s,e)=>`متوسط السطوع ${m}، التباين (σ) ${s}، الإنتروبيا ${e} بت — هيستوغرام مكدّس عند الأطراف يعني فقدان تفاصيل في الظلال أو الإضاءات.`,
+palShare:"من البكسلات",otsuNote:t=>`عتبة Otsu المحسوبة تلقائياً من هيستوغرام صورتك: ${t} (تعظّم التباين بين الصنفين).`,
+kmeansNote:(k,it,conv)=>`K-Means حقيقي: ${k} مركزاً فعّالاً، ${it} تكراراً ${conv?"حتى الاستقرار":"حتى حدّ التكرارات"}، المراكز تُدرَّب على عيّنة عشوائية حتمية حتى 15 ألف بكسل والنسب من إسناد كل البكسلات.`,
+morphNote:t=>`المورفولوجيا تعمل على قناع ثنائي بعتبة Otsu (${t}) من صورتك، بنافذة 3×3.`,
+histEmpty:"ارفع صورة ليرسم المختبر هيستوغرامها الحقيقي هنا.",histLegend:"الأعمدة: السطوع · الخطوط: أحمر R، أخضر G، أزرق B — كلها على نفس المقياس.",needImg:"ارفع صورة أولاً.",chainInfo:n=>`خطوات التسلسل حتى الآن: ${n}.`,params:{brightness:"السطوع",contrast:"التباين",radius:"نصف قطر التمويه",amount:"قوة الحدة",threshold:"عتبة الحواف",value:"قيمة العتبة",k:"عدد الألوان K",channel:"القناة"},
+chanNames:{r:"الأحمر R",g:"الأخضر G",b:"الأزرق B"}},
+en:{title:"Computer Vision Lab",subtitle:"AI engineering — fully real image processing in your browser",credit:"Programmer Mortada / المبرمج مرتضى",
+dashTitle:"Live Dashboard",dashHint:"Real indicators computed from the processed result pixels (≤900px): edge density is the share of pixels with a Sobel brightness jump above 40, and the dominant color is the average of the largest near-color group. Updated instantly; your image never leaves your device.",
+tabLab:"Lab",tabHist:"Histogram & Colors",tabHow:"How the algorithms work",
+imgTitle:"Image",imgHint:"Upload a real image, capture from camera, paste from clipboard (Ctrl+V), or try a locally generated test pattern (drawn by code and labeled as a test pattern, not a real photo). For speed, processing is capped at 900px on the longest side; original dimensions stay on the dashboard.",
+dropText:"Drag & drop your image here, or:",upload:"📁 Upload image",camera:"📷 Camera",pattern:"🧪 Generated test pattern",shot:"📸 Capture",camStop:"Stop camera",
+stageEmpty:"No image yet — upload your real image, capture from camera, or generate the test pattern.",before:"Before",after:"After",compareLbl:"Before/after compare slider",
+chain:"⛓️ Use result as new source (chain)",reset:"↩️ Back to original",download:"⬇️ Download result PNG",exportJson:"⬇️ JSON report",
+opsTitle:"Computer vision operations",opsHint:"Every operation is real pixel math (convolution / thresholding / K-Means clustering), not a cosmetic filter. Change parameters and watch the dashboard and histogram update.",
+logTitle:"Event log",
+histTitle:"Real histogram",histHint:"Brightness distribution of the current result (bars) and R/G/B channels (lines) on the same scale, computed from all pixels and animated on every change.",
+palTitle:"Real color palette",palHint:"Top colors of the current result with their true pixel shares (outside K-Means, near colors are grouped and averaged). With K-Means these are the real cluster centers.",
+palEmpty:"Upload an image to see its real colors here.",
+howTitle:"How the algorithms really work",howHint:"The actual formulas used in this lab — the same computer-vision fundamentals taught in US/European universities and companies, rare interactively in Arabic.",
+footerNote:"All computation is local in your browser — your image is never uploaded.",
+sabName:"Sabouna AI 🔴",send:"Send",sabPh:"Ask Sabouna about the project or your image…",
+quick:["What is this project?","Explain Sobel and Otsu","What are my current image stats?","How do I use the lab?"],
+sabHello:"Hi! I am Sabouna AI 🔴 I explain this computer vision lab and answer about your current image locally here; general questions go to the Sabouna server. Try the quick questions below.",
+kpi:{dims:"Original dimensions",mp:"Megapixels (original)",mean:"Mean brightness",contrast:"Contrast (std dev)",entropy:"Entropy (bits)",edge:"Edge density %",dom:"Dominant color",ms:"Processing time (ms)"},
+noImg:"—",loaded:(n,w,h,pw,ph)=>`Image: ${n} — original ${w}×${h}, processed at ${pw}×${ph}.`,
+camErr:"Could not open the camera (permission denied or no camera). Upload an image instead — we will not invent one.",
+fileErr:"That file is not a valid image. Choose PNG, JPG or WebP.",
+logOpen:"Lab opened — waiting for your real image",
+logLoaded:n=>`Image loaded: ${n}`,logOp:n=>`Applied operation: ${n}`,logChain:"Result adopted as new source for chaining",logReset:"Back to the original image",logPattern:"Generated a local test pattern (drawn by code, not a real photo)",logCam:"Camera opened",logShot:"Captured a camera frame",logDl:"Downloaded result PNG",logJson:"Exported JSON report",logLang:"Language: English",
+histInfo:(m,s,e)=>`Mean brightness ${m}, contrast (σ) ${s}, entropy ${e} bits — a histogram piled at the ends means lost shadow or highlight detail.`,
+palShare:"of pixels",otsuNote:t=>`Otsu threshold computed automatically from your histogram: ${t} (maximizes between-class variance).`,
+kmeansNote:(k,it,conv)=>`Real K-Means: ${k} effective centers, ${it} iterations ${conv?"to converge":"(iteration cap reached)"}; centers train on a deterministic random sample up to 15k pixels, shares from assigning every pixel.`,
+morphNote:t=>`Morphology runs on a binary mask from your Otsu threshold (${t}), 3×3 window.`,
+histEmpty:"Upload an image and the lab will draw its real histogram here.",histLegend:"Bars: brightness · Lines: red R, green G, blue B — all on the same scale.",needImg:"Upload an image first.",chainInfo:n=>`Chain steps so far: ${n}.`,params:{brightness:"Brightness",contrast:"Contrast",radius:"Blur radius",amount:"Sharpen amount",threshold:"Edge threshold",value:"Threshold value",k:"Colors K",channel:"Channel"},
+chanNames:{r:"Red R",g:"Green G",b:"Blue B"}}
+};
+const OPS=[
+{id:"original",ic:"🖼️",ar:"الأصلية",en:"Original",params:[]},
+{id:"gray",ic:"🌫️",ar:"رمادي",en:"Grayscale",params:[]},
+{id:"invert",ic:"🔄",ar:"عكس",en:"Invert",params:[]},
+{id:"bright",ic:"☀️",ar:"سطوع/تباين",en:"Bright/Contrast",params:[["brightness",-100,100,0,1],["contrast",-100,100,0,1]]},
+{id:"blur",ic:"💧",ar:"تمويه غاوسي",en:"Gaussian blur",params:[["radius",1,12,3,1]]},
+{id:"sharpen",ic:"🔪",ar:"حدة",en:"Sharpen",params:[["amount",0,3,1,0.1]]},
+{id:"sobel",ic:"〰️",ar:"حواف Sobel",en:"Sobel edges",params:[["threshold",0,255,30,1]]},
+{id:"prewitt",ic:"📐",ar:"حواف Prewitt",en:"Prewitt edges",params:[["threshold",0,255,30,1]]},
+{id:"laplacian",ic:"🎯",ar:"لابلاسيان",en:"Laplacian",params:[["threshold",0,255,30,1]]},
+{id:"otsu",ic:"⚖️",ar:"عتبة Otsu",en:"Otsu threshold",params:[]},
+{id:"threshold",ic:"◐",ar:"عتبة يدوية",en:"Manual threshold",params:[["value",0,255,128,1]]},
+{id:"equalize",ic:"📊",ar:"معادلة هيستوغرام",en:"Histogram equalize",params:[]},
+{id:"kmeans",ic:"🎨",ar:"تجزئة K-Means",en:"K-Means segment",params:[["k",2,12,5,1]]},
+{id:"erode",ic:"🧽",ar:"تآكل",en:"Erode",params:[]},
+{id:"dilate",ic:"🫧",ar:"تمدد",en:"Dilate",params:[]},
+{id:"channel",ic:"🔴",ar:"قناة لون",en:"Color channel",params:[["channel","select","r"]]}
+];
+const OPDESC={
+original:["الصورة كما هي، مرجع للمقارنة.","The image as-is, your comparison reference."],
+gray:["Y = 0.299R + 0.587G + 0.114B (BT.601) — أوزان حساسية العين البشرية.","Y = 0.299R + 0.587G + 0.114B (BT.601) — human eye sensitivity weights."],
+invert:["كل قناة تصبح 255 − القيمة.","Each channel becomes 255 − value."],
+bright:["تحويل خطي حقيقي: out = (in − 128) × عامل التباين + 128 + السطوع.","Real linear transform: out = (in − 128) × contrast factor + 128 + brightness."],
+blur:["التفاف غاوسي قابل للفصل (أفقي ثم عمودي) — يقلل الضوضاء قبل كشف الحواف.","Separable Gaussian convolution (horizontal then vertical) — reduces noise before edge detection."],
+sharpen:["نواة التفاف تعزز الفرق عن الجيران: المركز 1+4a والجيران −a.","Convolution kernel boosting difference from neighbors: center 1+4a, neighbors −a."],
+sobel:["مشتقات مكانية بنواتين 3×3؛ مقدار التدرج √(Gx²+Gy²) — أساس كشف الحواف في السيارات والروبوتات.","Spatial derivatives with two 3×3 kernels; gradient magnitude √(Gx²+Gy²) — the basis of edge detection in cars and robots."],
+prewitt:["مثل Sobel لكن بأوزان متساوية للجيران — أبسط وأكثر حساسية للضوضاء.","Like Sobel but with equal neighbor weights — simpler and more noise-sensitive."],
+laplacian:["مشتقة ثانية مكانية: تستجيب للنقاط والخطوط الرفيعة وتغيّرات الاتجاه.","Second spatial derivative: responds to points, thin lines and direction changes."],
+otsu:["يختار العتبة تلقائياً بتعظيم التباين بين صنفي المقدمة والخلفية في هيستوغرام صورتك.","Chooses the threshold automatically by maximizing between-class variance in your histogram."],
+threshold:["بكسل أفتح من القيمة = أبيض، غيره = أسود. قارن نتيجتك بعتبة Otsu التلقائية.","Pixel brighter than the value = white, else black. Compare with the automatic Otsu threshold."],
+equalize:["يعيد توزيع السطوع عبر الدالة التراكمية CDF فينتشر الهيستوغرام ويظهر تفاصيل مخفية.","Redistributes brightness via the CDF so the histogram spreads and hidden detail appears."],
+kmeans:["تجميع حقيقي بخوارزمية Lloyd: يجمّع البكسلات في K لوناً ويعيد حساب المراكز حتى الاستقرار — أساس تجزئة الصور.","Real Lloyd clustering: groups pixels into K colors, recomputing centers until stable — the basis of image segmentation."],
+erode:["مورفولوجيا بنافذة 3×3: يقلّص المناطق البيضاء ويزيل البقع بعرض بكسل تقريباً على قناع Otsu.","3×3 morphology: shrinks white regions and removes ~1px-wide specks on the Otsu mask."],
+dilate:["مورفولوجيا بنافذة 3×3: يوسّع المناطق البيضاء ويصل فجوات 1–2 بكسل على قناع Otsu.","3×3 morphology: expands white regions and closes 1–2px gaps on the Otsu mask."],
+channel:["يعزل قناة لون واحدة ويصفّر الباقي — الشبكات العصبية تستقبل صورتك أصلاً كخرائط قنوات منفصلة كهذه.","Isolates one color channel and zeroes the rest — neural networks receive your image as separate channel maps like these."]};
+let lang="ar";try{lang=localStorage.getItem("cvLabLang")||"ar";}catch(e){}
+if(lang!=="ar"&&lang!=="en")lang="ar";
+const t=()=>I18N[lang];
+const state={name:"",origW:0,origH:0,src:null,orig:null,result:null,op:"original",params:{},stats:null,palette:[],note:"",procMs:0,camStream:null,chainSteps:0,srcDirty:true};
+OPS.forEach(o=>o.params.forEach(p=>{state.params[o.id+":"+p[0]]=p[1]==="select"?p[2]:p[3];}));
+function logEvent(msg){const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB")+" — "+msg;$("log").prepend(d);while($("log").children.length>40)$("log").lastChild.remove();}
+function hex(r,g,b){return "#"+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("").toUpperCase();}
+/* ---------- Pure computer-vision core (real math) ---------- */
+function cloneImg(img){return{w:img.w,h:img.h,data:new Uint8ClampedArray(img.data)};}
+function lumArray(img){const n=img.w*img.h,out=new Float32Array(n),d=img.data;for(let i=0;i<n;i++)out[i]=LUM(d[i*4],d[i*4+1],d[i*4+2]);return out;}
+function histogramOf(lum){const h=new Float64Array(256);for(let i=0;i<lum.length;i++)h[clamp(Math.round(lum[i]),0,255)]++;return h;}
+function otsuThreshold(hist,total){let distinct=0,only=0;for(let i=0;i<256;i++)if(hist[i]>0){distinct++;only=i;}
+ if(distinct<=1)return only;
+ let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sumB=0,wB=0,best=-1,thr=0;
+ for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=total-wB;if(!wF)break;sumB+=i*hist[i];
+  const mB=sumB/wB,mF=(sum-sumB)/wF,between=wB*wF*(mB-mF)*(mB-mF);
+  if(between>best){best=between;thr=i;}}return thr;}
+function entropyOf(hist,total){let e=0;for(let i=0;i<256;i++){if(hist[i]>0){const p=hist[i]/total;e-=p*Math.log2(p);}}return e;}
+function convolve(img,kernel){const{w,h}=img,src=img.data,out=new Uint8ClampedArray(src.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let r=0,g=0,b=0;
+  for(let ky=-1;ky<=1;ky++){const yy=clamp(y+ky,0,h-1);
+   for(let kx=-1;kx<=1;kx++){const xx=clamp(x+kx,0,w-1),kv=kernel[(ky+1)*3+kx+1],i=(yy*w+xx)*4;
+    r+=src[i]*kv;g+=src[i+1]*kv;b+=src[i+2]*kv;}}
+  const o=(y*w+x)*4;out[o]=r;out[o+1]=g;out[o+2]=b;out[o+3]=src[o+3];}
+ return{w,h,data:out};}
+function gaussianBlur(img,radius){const sigma=Math.max(0.6,radius/2),size=radius*2+1,k=new Float64Array(size);let ks=0;
+ for(let i=0;i<size;i++){const x=i-radius;k[i]=Math.exp(-(x*x)/(2*sigma*sigma));ks+=k[i];}
+ for(let i=0;i<size;i++)k[i]/=ks;
+ const{w,h}=img;let src=img.data;const tmp=new Float32Array(src.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let r=0,g=0,b=0;
+  for(let i=0;i<size;i++){const xx=clamp(x+i-radius,0,w-1),idx=(y*w+xx)*4;r+=src[idx]*k[i];g+=src[idx+1]*k[i];b+=src[idx+2]*k[i];}
+  const o=(y*w+x)*4;tmp[o]=r;tmp[o+1]=g;tmp[o+2]=b;tmp[o+3]=src[o+3];}
+ const out=new Uint8ClampedArray(src.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let r=0,g=0,b=0;
+  for(let i=0;i<size;i++){const yy=clamp(y+i-radius,0,h-1),idx=(yy*w+x)*4;r+=tmp[idx]*k[i];g+=tmp[idx+1]*k[i];b+=tmp[idx+2]*k[i];}
+  const o=(y*w+x)*4;out[o]=r;out[o+1]=g;out[o+2]=b;out[o+3]=tmp[o+3];}
+ return{w,h,data:out};}
+function edgeMap(img,kx,ky,thr,scale){const{w,h}=img,lum=lumArray(img),out=new Uint8ClampedArray(img.data.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let gx=0,gy=0;
+  for(let j=-1;j<=1;j++){const yy=clamp(y+j,0,h-1);
+   for(let i=-1;i<=1;i++){const xx=clamp(x+i,0,w-1),v=lum[yy*w+xx];
+    gx+=v*kx[(j+1)*3+i+1];if(ky)gy+=v*ky[(j+1)*3+i+1];}}
+  let mag=(ky?Math.hypot(gx,gy):Math.abs(gx))*scale;if(mag<thr)mag=0;
+  const o=(y*w+x)*4;out[o]=out[o+1]=out[o+2]=clamp(mag,0,255);out[o+3]=img.data[o+3];}
+ return{w,h,data:out};}
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let z=Math.imul(seed^seed>>>15,1|seed);z=z+Math.imul(z^z>>>7,61|z)^z;return((z^z>>>14)>>>0)/4294967296;};}
+function kmeansSegment(img,K){const{w,h}=img,d=img.data,n=w*h;
+ const rnd=mulberry32(42),samples=[];
+ if(n<=15000){for(let i=0;i<n;i++)samples.push([d[i*4],d[i*4+1],d[i*4+2]]);}
+ else{const seen=new Set();while(samples.length<15000){const i=Math.floor(rnd()*n);
+  if(seen.has(i))continue;seen.add(i);samples.push([d[i*4],d[i*4+1],d[i*4+2]]);}}
+ const centers=[samples[Math.floor(rnd()*samples.length)].slice()];
+ while(centers.length<K){const dists=samples.map(s=>{let m=Infinity;for(const c of centers){const dd=(s[0]-c[0])**2+(s[1]-c[1])**2+(s[2]-c[2])**2;if(dd<m)m=dd;}return m;});
+  const total=dists.reduce((a,b)=>a+b,0);let pick=rnd()*total,idx=0;
+  if(total===0){idx=Math.floor(rnd()*samples.length);}
+  else{while(idx<dists.length-1&&pick>dists[idx]){pick-=dists[idx];idx++;}}
+  centers.push(samples[idx].slice());}
+ let iter=0,converged=false;
+ for(;iter<40;iter++){const sums=centers.map(()=>[0,0,0,0]);
+  for(const s of samples){let bi=0,bd=Infinity;
+   centers.forEach((c,ci)=>{const dd=(s[0]-c[0])**2+(s[1]-c[1])**2+(s[2]-c[2])**2;if(dd<bd){bd=dd;bi=ci;}});
+   sums[bi][0]+=s[0];sums[bi][1]+=s[1];sums[bi][2]+=s[2];sums[bi][3]++;}
+  let moved=0;
+  sums.forEach((s,ci)=>{if(s[3]>0){const nc=[s[0]/s[3],s[1]/s[3],s[2]/s[3]];
+   moved+=Math.hypot(nc[0]-centers[ci][0],nc[1]-centers[ci][1],nc[2]-centers[ci][2]);centers[ci]=nc;}});
+  if(moved<0.5){iter++;converged=true;break;}}
+ const out=new Uint8ClampedArray(d.length),counts=new Array(K).fill(0);
+ for(let i=0;i<n;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];let bi=0,bd=Infinity;
+  centers.forEach((c,ci)=>{const dd=(r-c[0])**2+(g-c[1])**2+(b-c[2])**2;if(dd<bd){bd=dd;bi=ci;}});
+  counts[bi]++;const c=centers[bi];out[i*4]=c[0];out[i*4+1]=c[1];out[i*4+2]=c[2];out[i*4+3]=d[i*4+3];}
+ const palette=centers.map((c,ci)=>({r:c[0],g:c[1],b:c[2],share:counts[ci]/n}))
+  .filter(c=>c.share>0).sort((a,b)=>b.share-a.share);
+ return{img:{w,h,data:out},palette,iterations:iter,converged};}
+function morph(img,erode){const{w,h}=img,lum=lumArray(img),hist=histogramOf(lum),thr=otsuThreshold(hist,w*h);
+ const bin=new Uint8Array(w*h);for(let i=0;i<w*h;i++)bin[i]=Math.round(lum[i])>thr?1:0;
+ const out=new Uint8ClampedArray(img.data.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=erode?1:0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const xx=clamp(x+i,0,w-1),yy=clamp(y+j,0,h-1),bv=bin[yy*w+xx];
+   if(erode){if(!bv)v=0;}else if(bv)v=1;}
+  const o=(y*w+x)*4,c=v?255:0;out[o]=out[o+1]=out[o+2]=c;out[o+3]=img.data[o+3];}
+ return{img:{w,h,data:out},thr};}
+function applyOp(img,op,p){const{w,h}=img,d=img.data,n=w*h;state.note="";state.palette=[];
+ const mk=fn=>{const out=new Uint8ClampedArray(d.length);for(let i=0;i<n;i++)fn(i,out);return{w,h,data:out};};
+ switch(op){
+  case "original":return cloneImg(img);
+  case "gray":return mk((i,o)=>{const y=LUM(d[i*4],d[i*4+1],d[i*4+2]);o[i*4]=o[i*4+1]=o[i*4+2]=y;o[i*4+3]=d[i*4+3];});
+  case "invert":return mk((i,o)=>{o[i*4]=255-d[i*4];o[i*4+1]=255-d[i*4+1];o[i*4+2]=255-d[i*4+2];o[i*4+3]=d[i*4+3];});
+  case "bright":{const f=(259*(p.contrast+255))/(255*(259-p.contrast));
+   return mk((i,o)=>{for(let c=0;c<3;c++)o[i*4+c]=f*(d[i*4+c]-128)+128+p.brightness;o[i*4+3]=d[i*4+3];});}
+  case "blur":return gaussianBlur(img,Math.round(p.radius));
+  case "sharpen":{const a=p.amount;return convolve(img,[0,-a,0,-a,1+4*a,-a,0,-a,0]);}
+  case "sobel":return edgeMap(img,[-1,0,1,-2,0,2,-1,0,1],[-1,-2,-1,0,0,0,1,2,1],p.threshold,0.25);
+  case "prewitt":return edgeMap(img,[-1,0,1,-1,0,1,-1,0,1],[-1,-1,-1,0,0,0,1,1,1],p.threshold,1/3);
+  case "laplacian":return edgeMap(img,[0,1,0,1,-4,1,0,1,0],null,p.threshold,1);
+  case "otsu":{const lum=lumArray(img),thr=otsuThreshold(histogramOf(lum),n);state.note=t().otsuNote(thr);
+   return mk((i,o)=>{const c=Math.round(lum[i])>thr?255:0;o[i*4]=o[i*4+1]=o[i*4+2]=c;o[i*4+3]=d[i*4+3];});}
+  case "threshold":{const lum=lumArray(img);
+   return mk((i,o)=>{const c=lum[i]>p.value?255:0;o[i*4]=o[i*4+1]=o[i*4+2]=c;o[i*4+3]=d[i*4+3];});}
+  case "equalize":{const lum=lumArray(img),hist=histogramOf(lum),cdf=new Float64Array(256);let acc=0;
+   for(let i=0;i<256;i++){acc+=hist[i];cdf[i]=acc;}
+   let cdfMin=n;for(let i=0;i<256;i++)if(hist[i]>0){cdfMin=cdf[i];break;}
+   for(let i=0;i<256;i++)cdf[i]=n>cdfMin?Math.max(0,(cdf[i]-cdfMin)/(n-cdfMin))*255:clamp(Math.round(lum[0]),0,255);
+   return mk((i,o)=>{const y=lum[i],ny=cdf[clamp(Math.round(y),0,255)],ratio=y>0?ny/y:0;
+    o[i*4]=d[i*4]*ratio;o[i*4+1]=d[i*4+1]*ratio;o[i*4+2]=d[i*4+2]*ratio;o[i*4+3]=d[i*4+3];});}
+  case "kmeans":{const res=kmeansSegment(img,Math.round(p.k));state.palette=res.palette;
+   state.note=t().kmeansNote(res.palette.length,res.iterations,res.converged);return res.img;}
+  case "erode":case "dilate":{const res=morph(img,op==="erode");state.note=t().morphNote(res.thr);return res.img;}
+  case "channel":{const ci={r:0,g:1,b:2}[p.channel]||0;
+   return mk((i,o)=>{o[i*4]=o[i*4+1]=o[i*4+2]=0;o[i*4+ci]=d[i*4+ci];o[i*4+3]=d[i*4+3];});}
+  default:return cloneImg(img);
+ }}
+function computeStats(img){const{w,h}=img,d=img.data,n=w*h;
+ const hist=new Float64Array(256),rgbHist=[new Float64Array(256),new Float64Array(256),new Float64Array(256)];
+ const lum=new Float32Array(n),bR=new Float64Array(4096),bG=new Float64Array(4096),bB=new Float64Array(4096),bC=new Float64Array(4096);
+ let count=0,sum=0,sumSq=0;
+ for(let i=0;i<n;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],y=LUM(r,g,b);lum[i]=y;
+  if(d[i*4+3]<=10)continue;
+  count++;sum+=y;sumSq+=y*y;hist[clamp(Math.round(y),0,255)]++;
+  rgbHist[0][r]++;rgbHist[1][g]++;rgbHist[2][b]++;
+  const key=((r>>4)<<8)|((g>>4)<<4)|(b>>4);bR[key]+=r;bG[key]+=g;bB[key]+=b;bC[key]++;}
+ const total=count||n,mean=count?sum/count:0;
+ const std=count?Math.sqrt(Math.max(0,sumSq/count-mean*mean)):0;
+ let edgeCount=0;const thr2=160*160;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const xm=x>0?x-1:0,xp=x<w-1?x+1:w-1,ym=y>0?y-1:0,yp=y<h-1?y+1:h-1;
+  const gx=(lum[ym*w+xp]+2*lum[y*w+xp]+lum[yp*w+xp])-(lum[ym*w+xm]+2*lum[y*w+xm]+lum[yp*w+xm]);
+  const gy=(lum[yp*w+xm]+2*lum[yp*w+x]+lum[yp*w+xp])-(lum[ym*w+xm]+2*lum[ym*w+x]+lum[ym*w+xp]);
+  if(gx*gx+gy*gy>thr2&&d[(y*w+x)*4+3]>10)edgeCount++;}
+ const buckets=[];for(let k=0;k<4096;k++)if(bC[k]>0)buckets.push({r:bR[k]/bC[k],g:bG[k]/bC[k],b:bB[k]/bC[k],share:bC[k]/total});
+ buckets.sort((a,b)=>b.share-a.share);
+ const top=buckets.slice(0,6);
+ return{mean,std,entropy:entropyOf(hist,total),edgeDensity:count?edgeCount/count*100:0,hist,rgbHist,top,
+  dominant:top[0]||{r:0,g:0,b:0,share:0},uniqueBuckets:buckets.length,opaque:count};}
+window.CVLab={otsuThreshold,entropyOf,histogramOf,kmeansSegment,applyOp,computeStats,gaussianBlur,edgeMap,morph,LUM};
+</script>
+<script>
+"use strict";
+function opName(o){return lang==="ar"?o.ar:o.en;}
+function curParams(){const o=OPS.find(x=>x.id===state.op),p={};
+ o.params.forEach(pr=>{p[pr[0]]=state.params[state.op+":"+pr[0]];});return p;}
+function renderOps(){const box=$("ops");
+ if(box.children.length===OPS.length&&box.dataset.lang===lang){
+  [...box.children].forEach((b,i)=>{const on=OPS[i].id===state.op;
+   b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
+ }else{
+  box.dataset.lang=lang;
+  box.innerHTML=OPS.map(o=>
+   `<button type="button" class="op${o.id===state.op?" on":""}" data-op="${o.id}" aria-pressed="${o.id===state.op}"><span class="ic" aria-hidden="true">${o.ic}</span>${opName(o)}</button>`).join("");
+ }
+ renderParams();}
+function renderParams(){const o=OPS.find(x=>x.id===state.op),box=$("params");
+ if(!o.params.length){box.innerHTML="";}
+ else box.innerHTML=o.params.map(pr=>{
+  const key=state.op+":"+pr[0],val=state.params[key];
+  if(pr[1]==="select")return `<label for="prm-${pr[0]}">${t().params[pr[0]]}</label>
+   <select id="prm-${pr[0]}" data-prm="${pr[0]}">${["r","g","b"].map(c=>`<option value="${c}"${val===c?" selected":""}>${t().chanNames[c]}</option>`).join("")}</select>`;
+  return `<label for="prm-${pr[0]}">${t().params[pr[0]]}: <b id="val-${pr[0]}">${val}</b></label>
+   <input id="prm-${pr[0]}" data-prm="${pr[0]}" type="range" min="${pr[1]}" max="${pr[2]}" step="${pr[4]}" value="${val}">`;
+ }).join("");
+ box.querySelectorAll("[data-prm]").forEach(el=>el.addEventListener("input",()=>{
+  const v=el.tagName==="SELECT"?el.value:parseFloat(el.value);
+  state.params[state.op+":"+el.dataset.prm]=v;
+  const vb=$("val-"+el.dataset.prm);if(vb)vb.textContent=v;
+  scheduleProcess();}));
+ const desc=OPDESC[state.op][lang==="ar"?0:1];
+ $("opInfo").textContent=desc+(state.note?" "+state.note:"");}
+function drawTo(canvas,img){canvas.width=img.w;canvas.height=img.h;
+ canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(img.data),img.w,img.h),0,0);}
+let histAnim=null,prevHist=null;
+function drawHist(){const cv=$("histCanvas"),ctx=cv.getContext("2d");
+ const dispW=cv.clientWidth||640,dpr=Math.min(2,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(dispW*dpr)){cv.width=Math.round(dispW*dpr);cv.height=Math.round(190*dpr);}
+ const W=cv.width,H=cv.height;
+ $("histLegend").textContent=t().histLegend;
+ if(!state.stats){ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#9fb0d8";ctx.font=`${13*dpr}px sans-serif`;ctx.textAlign="center";
+  ctx.fillText(t().histEmpty,W/2,H/2);ctx.textAlign="start";
+  $("histInfo").textContent="";return;}
+ if(!$("paneHist").classList.contains("on")){prevHist=Float64Array.from(state.stats.hist);return;}
+ const target=state.stats.hist,rgb=state.stats.rgbHist;
+ const from=prevHist&&prevHist.length===256?prevHist:new Float64Array(256);
+ prevHist=Float64Array.from(target);
+ const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const start=performance.now(),dur=reduced?0:550;
+ if(histAnim)cancelAnimationFrame(histAnim);
+ let max=1;for(let i=0;i<256;i++){max=Math.max(max,target[i],rgb[0][i],rgb[1][i],rgb[2][i]);}
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#22d3ee");grad.addColorStop(1,"#7c3aed");
+ const frame=now=>{const k=dur?clamp((now-start)/dur,0,1):1,ease=1-Math.pow(1-k,3);
+  ctx.clearRect(0,0,W,H);
+  const bw=W/256;
+  ctx.fillStyle=grad;
+  for(let i=0;i<256;i++){const v=from[i]+(target[i]-from[i])*ease,bh=v/max*(H-24*dpr);
+   ctx.fillRect(i*bw,H-bh,Math.max(1,bw-0.4),bh);}
+  const cols=["rgba(248,113,113,.95)","rgba(74,222,128,.95)","rgba(96,165,250,.95)"];
+  rgb.forEach((hh,ci)=>{ctx.strokeStyle=cols[ci];ctx.lineWidth=1.6*dpr;ctx.beginPath();
+   for(let i=0;i<256;i++){const x=i*bw+bw/2,y=H-(hh[i]/max)*(H-24*dpr)*ease;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+   ctx.stroke();});
+  ctx.fillStyle="#9fb0d8";ctx.font=`${11*dpr}px sans-serif`;ctx.fillText("0",4*dpr,H-6*dpr);ctx.fillText("128",W/2-10*dpr,H-6*dpr);ctx.fillText("255",W-26*dpr,H-6*dpr);
+  if(k<1)histAnim=requestAnimationFrame(frame);};
+ histAnim=requestAnimationFrame(frame);}
+function renderDash(){const s=state.stats,k=t().kpi,no=t().noImg;
+ const dom=s?(state.palette.length?state.palette[0]:s.dominant):null;
+ const items=[
+  ["📐",state.src?`${state.origW}×${state.origH}`:no,k.dims],
+  ["🔢",state.src?(state.origW*state.origH/1e6).toFixed(2):no,k.mp],
+  ["💡",s?s.mean.toFixed(1):no,k.mean],
+  ["◐",s?s.std.toFixed(1):no,k.contrast],
+  ["🧬",s?s.entropy.toFixed(2):no,k.entropy],
+  ["〰️",s?s.edgeDensity.toFixed(1)+"%":no,k.edge],
+  ["🎨",dom?`<span class="swatchdot" style="background:${hex(dom.r,dom.g,dom.b)}"></span>${hex(dom.r,dom.g,dom.b)}`:no,k.dom],
+  ["⏱️",state.src?state.procMs.toFixed(0):no,k.ms]];
+ $("kpis").innerHTML=items.map(([ic,v,l])=>`<div class="kpi"><span class="ic" aria-hidden="true">${ic}</span><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+ ["chainBtn","resetBtn","dlBtn","jsonBtn"].forEach(id=>{$(id).disabled=!state.src;});
+ if(s)$("histInfo").textContent=t().histInfo(s.mean.toFixed(1),s.std.toFixed(1),s.entropy.toFixed(2));
+ const pal=state.palette.length?state.palette:(s?s.top:[]);
+ $("palette").innerHTML=pal.length?pal.map(c=>
+  `<div class="pal"><div class="chip" style="background:${hex(c.r,c.g,c.b)}"></div><b>${hex(c.r,c.g,c.b)}</b><br>${(c.share*100).toFixed(1)}% ${t().palShare}<div class="bar"><i style="width:${(c.share*100).toFixed(1)}%"></i></div></div>`).join("")
+  :`<div class="empty" style="flex:1">${t().palEmpty}</div>`;}
+let procQueued=false;
+function scheduleProcess(){if(procQueued)return;procQueued=true;
+ requestAnimationFrame(()=>{procQueued=false;process(false);});}
+function process(announce){if(!state.src){renderDash();return;}
+ const t0=performance.now();
+ state.result=applyOp(state.src,state.op,curParams());
+ state.stats=computeStats(state.result);
+ state.procMs=performance.now()-t0;
+ drawTo($("resCanvas"),state.result);
+ if(state.srcDirty){drawTo($("srcCanvas"),state.src);state.srcDirty=false;}
+ applyCompare();
+ renderDash();drawHist();
+ const desc=OPDESC[state.op][lang==="ar"?0:1];
+ $("opInfo").textContent=desc+(state.note?" "+state.note:"");
+ if(announce)logEvent(t().logOp(opName(OPS.find(o=>o.id===state.op))));}
+function applyCompare(){const v=parseFloat($("cmpRange").value);
+ $("srcCanvas").style.clipPath=`inset(0 ${100-v}% 0 0)`;
+ $("cmpRange2").value=v;}
+function setSource(img,name,origW,origH){stopCamera();state.src=img;state.orig=cloneImg(img);
+ state.chainSteps=0;state.srcDirty=true;
+ state.name=name;state.origW=origW;state.origH=origH;state.op="original";
+ $("stageEmpty").style.display="none";$("cmpWrap").style.display="block";
+ $("imgInfo").textContent=t().loaded(name,origW,origH,img.w,img.h);
+ renderOps();process(false);}
+function loadFromCanvas(cv,name,origW,origH){const maxSide=900;
+ const sw=cv.naturalWidth||cv.width,sh=cv.naturalHeight||cv.height;
+ const scale=Math.min(1,maxSide/Math.max(sw,sh));
+ const w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+ const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;
+ const ctx=tmp.getContext("2d");ctx.drawImage(cv,0,0,w,h);
+ const data=ctx.getImageData(0,0,w,h);
+ setSource({w,h,data:new Uint8ClampedArray(data.data)},name,origW||sw,origH||sh);}
+let loadToken=0;
+function loadFile(file){if(!file)return;
+ if(!file.type.startsWith("image/")){$("imgInfo").textContent=t().fileErr;logEvent(t().fileErr);return;}
+ const token=++loadToken,url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{URL.revokeObjectURL(url);if(token!==loadToken)return;
+  if(!img.naturalWidth||!img.naturalHeight){$("imgInfo").textContent=t().fileErr;logEvent(t().fileErr);return;}
+  loadFromCanvas(img,file.name,img.naturalWidth,img.naturalHeight);
+  logEvent(t().logLoaded(file.name));};
+ img.onerror=()=>{URL.revokeObjectURL(url);if(token!==loadToken)return;
+  $("imgInfo").textContent=t().fileErr;logEvent(t().fileErr);};
+ img.src=url;}
+function makePattern(){const cv=document.createElement("canvas");cv.width=800;cv.height=520;
+ const c=cv.getContext("2d");
+ const sky=c.createLinearGradient(0,0,0,520);sky.addColorStop(0,"#1e3a8a");sky.addColorStop(.55,"#38bdf8");sky.addColorStop(1,"#fef3c7");
+ c.fillStyle=sky;c.fillRect(0,0,800,520);
+ c.fillStyle="#facc15";c.beginPath();c.arc(650,110,55,0,7);c.fill();
+ c.fillStyle="#166534";c.beginPath();c.moveTo(0,520);c.lineTo(220,240);c.lineTo(430,520);c.closePath();c.fill();
+ c.fillStyle="#14532d";c.beginPath();c.moveTo(300,520);c.lineTo(540,200);c.lineTo(800,520);c.closePath();c.fill();
+ c.fillStyle="#f8fafc";c.beginPath();c.moveTo(500,245);c.lineTo(540,200);c.lineTo(585,248);c.lineTo(560,262);c.lineTo(540,248);c.lineTo(522,264);c.closePath();c.fill();
+ const cols=["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#8b5cf6","#ec4899"];
+ cols.forEach((col,i)=>{c.fillStyle=col;c.fillRect(40+i*46,430,40,70);});
+ for(let y=0;y<4;y++)for(let x=0;x<8;x++){c.fillStyle=(x+y)%2?"#111827":"#f9fafb";c.fillRect(430+x*22,430+y*18,22,18);}
+ c.fillStyle="#ffffff";c.font="bold 34px sans-serif";c.fillText("CV TEST 123",40,70);
+ c.strokeStyle="#111827";c.lineWidth=4;c.strokeRect(36,36,300,52);
+ loadFromCanvas(cv,lang==="ar"?"نمط اختبار مولّد محلياً":"Locally generated test pattern",800,520);
+ logEvent(t().logPattern);}
+async function openCamera(){if(state.camStream)return;
+ $("camBtn").disabled=true;
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+  state.camStream=stream;
+  stream.getTracks().forEach(tr=>{tr.onended=()=>{if(state.camStream===stream)stopCamera();};});
+  const v=$("cam");v.srcObject=stream;v.style.display="block";await v.play();
+  $("camRow").style.display="flex";logEvent(t().logCam);
+ }catch(e){stopCamera();$("imgInfo").textContent=t().camErr;logEvent(t().camErr);}
+ $("camBtn").disabled=false;}
+function stopCamera(){if(state.camStream)state.camStream.getTracks().forEach(tr=>{tr.onended=null;tr.stop();});
+ state.camStream=null;const v=$("cam");v.srcObject=null;v.style.display="none";$("camRow").style.display="none";}
+function download(name,content,type){const a=document.createElement("a");
+ a.href=typeof content==="string"?URL.createObjectURL(new Blob([content],{type:type||"application/json"})):content;
+ a.download=name;a.click();if(typeof content==="string")setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+const HOW=[
+[["Sobel / Prewitt","Sobel / Prewitt"],
+ "Sobel Gx = [-1 0 1; -2 0 2; -1 0 1] * I\nSobel Gy = [-1 -2 -1; 0 0 0; 1 2 1] * I\nPrewitt Gx = [-1 0 1; -1 0 1; -1 0 1] * I\nPrewitt Gy = [-1 -1 -1; 0 0 0; 1 1 1] * I\n|G| = sqrt(Gx\u00b2 + Gy\u00b2), normalized so a straight edge outputs its brightness jump \u0394"],
+[["عتبة Otsu","Otsu threshold"],"t* = argmax  w0(t)\u00b7w1(t)\u00b7(\u03bc0(t) \u2212 \u03bc1(t))\u00b2"],
+[["تجميع K-Means","K-Means (Lloyd)"],
+ "assign:  c(i) = argmin_k ||x_i \u2212 \u03bc_k||\u00b2\nupdate:  \u03bc_k = mean of assigned pixels\ncenters train on a deterministic random sample (\u226415k px);\nfinal assignment + shares use every pixel"],
+[["الإنتروبيا","Entropy"],"H = \u2212 \u03a3 p(i) \u00b7 log2 p(i)   [bits, max 8]"],
+[["معادلة الهيستوغرام","Histogram equalization"],
+ "out = (CDF(in) \u2212 CDFmin) / (N \u2212 CDFmin) \u00b7 255\napplied to luminance; RGB scaled by the same ratio"],
+[["التمويه الغاوسي","Gaussian blur"],
+ "G(x) = exp(\u2212x\u00b2 / 2\u03c3\u00b2), \u03c3 = radius/2, kernel normalized,\nseparable: rows then columns"],
+[["الحدة واللابلاسيان","Sharpen & Laplacian"],
+ "sharpen kernel: [0 -a 0; -a 1+4a -a; 0 -a 0]\nLaplacian: [0 1 0; 1 -4 1; 0 1 0], output |response|"],
+[["المورفولوجيا","Morphology"],
+ "erode = min over 3\u00d73, dilate = max over 3\u00d73\non the Otsu binary mask"]];
+function renderHow(){$("howBody").innerHTML=HOW.map(([name,f])=>
+ `<h3 style="margin:16px 0 7px">${name[lang==="ar"?0:1]}</h3><div class="formula">${f}</div>`).join("");}
+function applyLang(){document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.title=lang==="ar"?"مختبر الرؤية الحاسوبية | Computer Vision Lab — المبرمج مرتضى":"Computer Vision Lab | مختبر الرؤية الحاسوبية — Programmer Mortada";
+ document.querySelectorAll("[data-i]").forEach(el=>{const v=t()[el.dataset.i];if(typeof v==="string")el.textContent=v;});
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("sabIn").placeholder=t().sabPh;
+ if(state.src)$("imgInfo").textContent=t().loaded(state.name,state.origW,state.origH,state.src.w,state.src.h);
+ renderOps();renderHow();renderQuick();
+ if(state.src)process(false);else renderDash();}
+$("ops").addEventListener("click",e=>{const b=e.target.closest("[data-op]");if(!b)return;
+ state.op=b.dataset.op;renderOps();process(true);});
+$("fileIn").addEventListener("change",e=>{loadFile(e.target.files[0]);e.target.value="";});
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];loadFile(f);});
+document.addEventListener("paste",e=>{
+ if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ const items=e.clipboardData&&e.clipboardData.items;
+ if(!items)return;for(const it of items){if(it.type.startsWith("image/")){const f=it.getAsFile();if(f){loadFile(f);break;}}}});
+["dragover","drop"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+$("patternBtn").onclick=makePattern;
+$("camBtn").onclick=openCamera;
+$("camStopBtn").onclick=stopCamera;
+$("shotBtn").onclick=()=>{const v=$("cam");if(!v.videoWidth)return;
+ const cv=document.createElement("canvas");cv.width=v.videoWidth;cv.height=v.videoHeight;
+ cv.getContext("2d").drawImage(v,0,0);stopCamera();
+ loadFromCanvas(cv,lang==="ar"?"لقطة كاميرا":"Camera capture",cv.width,cv.height);
+ logEvent(t().logShot);};
+$("cmpRange").addEventListener("input",applyCompare);
+$("cmpRange2").addEventListener("input",e=>{$("cmpRange").value=e.target.value;applyCompare();});
+$("chainBtn").onclick=()=>{if(!state.result)return;state.src=cloneImg(state.result);state.op="original";
+ state.chainSteps++;state.srcDirty=true;
+ renderOps();process(false);logEvent(t().logChain+" "+t().chainInfo(state.chainSteps));};
+$("resetBtn").onclick=()=>{if(!state.orig)return;state.src=cloneImg(state.orig);state.op="original";
+ state.chainSteps=0;state.srcDirty=true;
+ renderOps();process(false);logEvent(t().logReset);};
+$("dlBtn").onclick=()=>{if(!state.result)return;
+ $("resCanvas").toBlob(blob=>{if(!blob)return;
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="computer-vision-lab-result.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);logEvent(t().logDl);},"image/png");};
+$("jsonBtn").onclick=()=>{if(!state.stats)return;const s=state.stats;
+ download("computer-vision-lab-report.json",JSON.stringify({
+  project:"computer-vision-lab",credit:"Programmer Mortada / المبرمج مرتضى",
+  image:{name:state.name,originalWidth:state.origW,originalHeight:state.origH,
+   processedWidth:state.src.w,processedHeight:state.src.h},
+  operation:state.op,parameters:curParams(),chainSteps:state.chainSteps,note:state.note||undefined,
+  stats:{meanBrightness:+s.mean.toFixed(2),contrastStd:+s.std.toFixed(2),
+   entropyBits:+s.entropy.toFixed(3),edgeDensityPercent:+s.edgeDensity.toFixed(2),
+   dominantColor:hex(s.dominant.r,s.dominant.g,s.dominant.b),
+   palette:(state.palette.length?state.palette:s.top).map(c=>({hex:hex(c.r,c.g,c.b),sharePercent:+(c.share*100).toFixed(2)})),
+   processingMs:+state.procMs.toFixed(1)},
+  exportedAt:new Date().toISOString()},null,2));
+ logEvent(t().logJson);};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;
+ document.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b?"true":"false");});
+ document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.pane));
+ if(b.dataset.pane!=="paneLab")stopCamera();
+ if(b.dataset.pane==="paneHist")drawHist();});
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";
+ try{localStorage.setItem("cvLabLang",lang);}catch(e){}
+ applyLang();logEvent(t().logLang);};
+window.addEventListener("beforeunload",stopCamera);
+</script>
+<script>
+"use strict";
+/* Sabouna AI assistant: local project knowledge + live data; general questions via Sabouna site */
+const sabHistory=[];
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+function renderQuick(){$("sabQuick").innerHTML="";
+ t().quick.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;
+  b.onclick=()=>sabAsk(q);$("sabQuick").appendChild(b);});}
+function localAnswer(q){const s=q.toLowerCase();const ar=lang==="ar";const st=state.stats;
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("Muse","كلود","chatgpt","شات جي بي تي","gpt"))
+  return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع، صنعني وطوّرني المبرمج مرتضى."
+   :"I am Sabouna AI 🔴 your assistant inside this project, made and developed by Programmer Mortada.";
+ const asksMine=has("صورتي","my image","حالياً","current","عندي","كم كثافة","كم متوسط");
+ if(asksMine&&has("كثافة","متوسط","إنتروبيا","احصائيات","إحصائيات","stats","لون","سطوع","تباين","edge density","mean","entropy","dominant")){
+  if(!st)return ar?"لم ترفع صورة بعد. ارفع صورتك الحقيقية أو التقط بالكاميرا أو ولّد نمط الاختبار، وسأقرأ إحصائياتها الفعلية من لوحة التحكم."
+   :"You have not loaded an image yet. Upload your real image, capture from camera, or generate the test pattern, and I will read its actual stats from the dashboard.";
+  const dom=state.palette.length?state.palette[0]:st.dominant;
+  return ar?`من صورتك الحالية فعلياً: متوسط السطوع ${st.mean.toFixed(1)}، التباين σ=${st.std.toFixed(1)}، الإنتروبيا ${st.entropy.toFixed(2)} بت، كثافة الحواف ${st.edgeDensity.toFixed(1)}% (قفزة Sobel فوق 40)، واللون الغالب ${hex(dom.r,dom.g,dom.b)} بنسبة ${(dom.share*100).toFixed(1)}%.`
+   :`From your current image, for real: mean brightness ${st.mean.toFixed(1)}, contrast σ=${st.std.toFixed(1)}, entropy ${st.entropy.toFixed(2)} bits, edge density ${st.edgeDensity.toFixed(1)}% (Sobel jump above 40), dominant color ${hex(dom.r,dom.g,dom.b)} at ${(dom.share*100).toFixed(1)}%.`;}
+ if(has("sobel")&&has("otsu"))
+  return ar?"الاثنان معاً: Sobel يكشف الحواف بقياس سرعة تغيّر السطوع بنواتين 3×3، ومقدار التدرج عالٍ عند حدود الأشياء. وOtsu يختار تلقائياً عتبة تفصل المقدمة عن الخلفية بتعظيم التباين بين الصنفين في هيستوغرام صورتك. جرّب Sobel لرؤية الحدود، وOtsu لفصل الشيء عن خلفيته."
+   :"Both together: Sobel detects edges by measuring how fast brightness changes with two 3×3 kernels — gradient magnitude is high at object boundaries. Otsu automatically picks a threshold separating foreground from background by maximizing between-class variance in your histogram. Try Sobel to see boundaries, Otsu to separate the object from its background.";
+ if(has("sobel","prewitt","حواف","edge"))
+  return ar?"كشف الحواف يقيس سرعة تغيّر السطوع: Sobel يمرّر نواتين 3×3 (أفقية وعمودية) على كل بكسل، ومقدار التدرج √(Gx²+Gy²) عالٍ عند الحدود بين الأشياء. جرّبه على صورتك وحرّك عتبة الحواف: عتبة أعلى تُبقي الحواف القوية فقط. Prewitt مثله بأوزان متساوية وأكثر حساسية للضوضاء، والتمويه الغاوسي قبل الحواف ينظّف النتيجة."
+   :"Edge detection measures how fast brightness changes: Sobel runs two 3×3 kernels (horizontal and vertical) over every pixel; gradient magnitude √(Gx²+Gy²) is high at object boundaries. Try it on your image and move the edge threshold: higher keeps only strong edges. Prewitt uses equal weights and is more noise-sensitive; Gaussian blur before edges cleans the result.";
+ if(has("otsu","عتبة","threshold"))
+  return ar?"عتبة Otsu تختار تلقائياً قيمة تفصل المقدمة عن الخلفية بتعظيم التباين بين الصنفين في هيستوغرام صورتك — لا تخمين. تنجح عندما يكون الهيستوغرام بذروتين (مستند، قطعة على خلفية). قارنها بالعتبة اليدوية وشاهد القيمة المحسوبة تحت العمليات."
+   :"Otsu thresholding automatically picks the value separating foreground from background by maximizing between-class variance in your histogram — no guessing. It works best with a two-peaked histogram (a document, an object on a background). Compare it with the manual threshold and see the computed value under the operations.";
+ if(has("k-means","kmeans","تجميع","تجزئة","segment","cluster"))
+  return ar?"K-Means هنا تجميع حقيقي: يختار K مركز لون بتهيئة K-Means++، يُسند كل بكسل لأقرب مركز، يعيد حساب المراكز، ويكرر حتى الاستقرار. النتيجة تجزئة صورتك إلى K منطقة لونية بنسب حقيقية في تبويب الألوان — نفس فكرة تقليل ألوان الصور وفصل الخلفية."
+   :"K-Means here is real clustering: it seeds K color centers with K-Means++, assigns every pixel to the nearest center, recomputes centers, and repeats until stable. The result segments your image into K color regions with true shares in the Colors tab — the same idea behind color reduction and background separation.";
+ if(has("هيستوغرام","histogram","إنتروبيا","entropy","تباين","contrast"))
+  return ar?"الهيستوغرام توزيع سطوع بكسلاتك فعلياً: تكدّس عند اليسار = صورة مظلمة، عند اليمين = محترقة الإضاءة، وذروتان = مقدمة وخلفية منفصلتان. الإنتروبيا (حتى 8 بت) تقيس غنى التفاصيل، والتباين هو الانحراف المعياري للسطوع. معادلة الهيستوغرام تنشر التوزيع عبر CDF فتظهر تفاصيل مخفية."
+   :"The histogram is the real brightness distribution of your pixels: piled left = dark image, right = blown highlights, two peaks = separated foreground/background. Entropy (up to 8 bits) measures detail richness; contrast is the brightness standard deviation. Histogram equalization spreads the distribution via the CDF, revealing hidden detail.";
+ if(has("إحصائيات","احصائيات","stats","صورتي","my image","بياناتي","لون غالب","dominant"))
+  {if(!st)return ar?"لم ترفع صورة بعد. ارفع صورتك الحقيقية أو التقط بالكاميرا أو ولّد نمط الاختبار، وسأقرأ إحصائياتها الفعلية من لوحة التحكم."
+     :"You have not loaded an image yet. Upload your real image, capture from camera, or generate the test pattern, and I will read its actual stats from the dashboard.";
+   const dom=state.stats.dominant;
+   return ar?`صورتك الحالية (${state.name}) أبعادها الأصلية ${state.origW}×${state.origH}، والعملية الحالية «${opName(OPS.find(o=>o.id===state.op))}». متوسط السطوع ${st.mean.toFixed(1)}، التباين σ=${st.std.toFixed(1)}، الإنتروبيا ${st.entropy.toFixed(2)} بت، كثافة الحواف ${st.edgeDensity.toFixed(1)}%، واللون الغالب ${hex(dom.r,dom.g,dom.b)} بنسبة ${(dom.share*100).toFixed(1)}% من البكسلات.`
+    :`Your current image (${state.name}) is originally ${state.origW}×${state.origH}, current operation “${opName(OPS.find(o=>o.id===state.op))}”. Mean brightness ${st.mean.toFixed(1)}, contrast σ=${st.std.toFixed(1)}, entropy ${st.entropy.toFixed(2)} bits, edge density ${st.edgeDensity.toFixed(1)}%, dominant color ${hex(dom.r,dom.g,dom.b)} at ${(dom.share*100).toFixed(1)}% of pixels.`;}
+ if(has("مؤشرات","لوحة التحكم","dashboard","indicators"))
+  return ar?"مؤشرات اللوحة محسوبة من بكسلات نتيجتك الحالية: متوسط السطوع (0–255)، التباين σ (انتشار السطوع)، الإنتروبيا بالبت (غنى التفاصيل، حتى 8)، كثافة الحواف % (بكسلات بقفزة Sobel فوق 40)، اللون الغالب ونسبته، وزمن المعالجة الفعلي. الأبعاد والميغابكسل للصورة الأصلية، وبقية المؤشرات على النتيجة المعالَجة (≤900px)."
+   :"Dashboard indicators are computed from your current result pixels: mean brightness (0–255), contrast σ (brightness spread), entropy in bits (detail richness, up to 8), edge density % (pixels with a Sobel jump above 40), dominant color and share, and real processing time. Dimensions/megapixels are the original's; the rest are on the processed result (≤900px).";
+ if(has("تمويه","غاوسي","blur","gaussian"))
+  return ar?"التمويه الغاوسي التفاف بنواة على شكل جرس (σ = نصف القطر/2) يمر أفقياً ثم عمودياً، فيخفف الضوضاء والتفاصيل الدقيقة. في الرؤية الحاسوبية يُستخدم قبل كشف الحواف لتنظيفها — جرّب: تمويه، «اعتماد النتيجة»، ثم Sobel."
+   :"Gaussian blur is convolution with a bell-shaped kernel (σ = radius/2), applied horizontally then vertically, softening noise and fine detail. In computer vision it runs before edge detection to clean it — try: blur, “Use result as new source”, then Sobel.";
+ if(has("مورفولوجيا","تآكل","تمدد","erode","dilate","morphology"))
+  return ar?"المورفولوجيا عمليات على قناع ثنائي (هنا من عتبة Otsu لصورتك) بنافذة 3×3: التآكل يقلّص الأبيض ويزيل البقع الصغيرة، والتمدد يوسّعه ويصل الفجوات الضيقة. تُستخدم لتنظيف أقنعة التجزئة قبل قياس الأشياء."
+   :"Morphology operates on a binary mask (here from your Otsu threshold) with a 3×3 window: erosion shrinks white and removes small specks; dilation expands it and closes narrow gaps. Used to clean segmentation masks before measuring objects.";
+ if(has("حدة","sharpen","لابلاسيان","laplacian"))
+  return ar?"الحدة نواة التفاف تعزز الفرق عن الجيران (المركز 1+4a) فتُبرز التفاصيل والضوضاء معاً. اللابلاسيان مشتقة ثانية مكانية تستجيب للنقاط والخطوط الرفيعة وتغيّرات الاتجاه، ونتيجته هنا القيمة المطلقة للاستجابة."
+   :"Sharpening is a convolution kernel boosting difference from neighbors (center 1+4a), enhancing detail and noise together. The Laplacian is a second spatial derivative responding to points, thin lines and direction changes; here its absolute response is shown.";
+ if(has("قناة","channel","رمادي","grayscale","عكس","invert","سطوع وتباين"))
+  return ar?"الرمادي يحوّل بأوزان حساسية العين BT.601، والعكس 255 ناقص القيمة، والسطوع/التباين تحويل خطي حول 128، وعزل القناة يُبقي لوناً واحداً ويصفّر الباقي كما تستقبل الشبكات العصبية الصورة خرائطَ منفصلة."
+   :"Grayscale uses BT.601 eye-sensitivity weights, invert is 255 minus value, brightness/contrast is a linear transform around 128, and channel isolation keeps one color and zeroes the rest — as neural networks receive separate channel maps.";
+ if(has("أنزّل","انزل","تنزيل","download","احفظ","export","تصدير"))
+  return ar?"بعد اختيار العملية اضغط «تنزيل النتيجة PNG» لحفظ الصورة المعالَجة (بدقة المعالجة ≤900px)، أو «تقرير JSON» لحفظ العملية والمعاملات والإحصائيات ولوحة الألوان. الأزرار تتفعّل بعد تحميل صورة."
+   :"After choosing an operation, press “Download result PNG” to save the processed image (at processing resolution ≤900px), or “JSON report” for the operation, parameters, stats and palette. The buttons enable once an image is loaded.";
+ if(has("ما هذا","شنو هذا","what is this")||(has("المشروع","project")&&has("ما","شنو","what","explain","اشرح")))
+  return ar?"هذا مختبر الرؤية الحاسوبية: ترفع صورتك الحقيقية فيحسب المختبر عليها خوارزميات رؤية حقيقية في متصفحك — حواف Sobel وPrewitt ولابلاسيان، عتبة Otsu التلقائية، تجزئة K-Means، تمويه غاوسي، معادلة هيستوغرام ومورفولوجيا — مع لوحة تحكم حية (سطوع، تباين، إنتروبيا، كثافة حواف، لون غالب) وهيستوغرام ولوحة ألوان بنسب فعلية. صورتك لا تغادر جهازك."
+   :"This is the Computer Vision Lab: upload your real image and the lab runs real vision algorithms on it in your browser — Sobel/Prewitt/Laplacian edges, automatic Otsu threshold, K-Means segmentation, Gaussian blur, histogram equalization and morphology — with a live dashboard (brightness, contrast, entropy, edge density, dominant color), histogram and a true-share color palette. Your image never leaves your device.";
+ if(has("استخدم","أستخدم","استعمال","how to use","how do i use","ابدأ","how to start","طريقة الاستخدام"))
+  return ar?"١) ارفع صورة أو التقط بالكاميرا أو الصقها أو ولّد نمط الاختبار. ٢) اختر عملية من الشبكة وحرّك معاملاتها. ٣) قارن قبل/بعد بالمنزلق. ٤) «اعتماد النتيجة» يسلّسل العمليات (مثلاً تمويه ثم حواف). ٥) راجع الهيستوغرام والألوان، ثم نزّل PNG أو تقرير JSON."
+   :"1) Upload an image, capture from camera, paste, or generate the test pattern. 2) Pick an operation and move its parameters. 3) Compare before/after with the slider. 4) “Use result as new source” chains operations (e.g. blur then edges). 5) Check histogram and colors, then download PNG or the JSON report.";
+ if(has("من صنع","من طور","من طوّر","طوّرك","طورك","صنعك","who made","who built","who developed","who created","المبرمج","mortada","مرتضى"))
+  return ar?"صنعني وطوّرني المبرمج مرتضى، وهذا المشروع أيضاً من صنعه. 🔴":"I was made and developed by Programmer Mortada, and so was this project. 🔴";
+ if(has("اسمك","your name","من أنت","من انت","who are you"))
+  return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
+ if(has("خصوصية","privacy","خادم","server","upload","تروح"))
+  return ar?"صورتك وكل الحسابات محلية في متصفحك ولا تُرسل لأي خادم. فقط أسئلتك العامة لي (خارج المشروع) تُرسل لخادم صابونة للإجابة."
+   :"Your image and all computation are local in your browser and never sent to a server. Only general questions to me (outside the project) go to the Sabouna server for an answer.";
+ return null;}
+async function sabAsk(q){q=String(q||"").trim();if(!q)return;
+ sabMsg(q,"me");
+ const local=localAnswer(q);
+ if(local){sabMsg(local,"bot");return;}
+ const wait=sabMsg(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…","bot");
+ wait.innerHTML='<span class="spin"></span> '+(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");
+ try{
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+   body:JSON.stringify({message:q,project:"computer-vision-lab",lang:lang,history:sabHistory.slice(-10)})});
+  clearTimeout(timer);
+  const data=await res.json().catch(()=>({}));
+  const reply=data.reply||data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة حالياً. أسئلة المشروع وصورتك أجيب عنها هنا محلياً.":"Sorry, the general Sabouna service is unavailable right now. Project and image questions I answer locally here.");
+  wait.textContent=reply;
+  if(data.reply){sabHistory.push({role:"user",content:q},{role:"assistant",content:reply});}
+ }catch(e){
+  wait.textContent=lang==="ar"?"عذراً، تعذّر الاتصال بخادم صابونة حالياً. أسئلة المشروع وصورتك أجيب عنها هنا محلياً دون اتصال.":"Sorry, I could not reach the Sabouna server right now. Project and image questions I answer locally here, offline.";
+ }
+ $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;}
+function setSab(open){const p=$("sabPanel");p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+ if(open&&!$("sabMsgs").children.length)sabMsg(t().sabHello,"bot");
+ if(open&&window.matchMedia&&matchMedia("(pointer:fine)").matches)$("sabIn").focus();
+ if(!open)$("sabBtn").focus();}
+$("sabBtn").onclick=()=>setSab(!$("sabPanel").classList.contains("open"));
+$("sabClose").onclick=()=>setSab(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSab(false);});
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabIn").value;$("sabIn").value="";sabAsk(v);};
+function moveEyes(x,y){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const r=$("sabBtn").getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,max=4.2;
+ const tx=dx/d*Math.min(max,d/28),ty=dy/d*Math.min(max,d/28);
+ document.querySelectorAll(".pupil").forEach(p=>p.style.transform=`translate(${tx}px,${ty}px)`);}
+window.addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+window.addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+window.addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+applyLang();
+logEvent(t().logOpen);
+</script>
+</body>
+</html>
