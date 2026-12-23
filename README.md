@@ -1,6 +1,6 @@
 # مختبر الرؤية الحاسوبية | Computer Vision Lab
 
-**المبرمج مرتضى / Programmer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
+**المطور مرتضى / Developer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
 
 ![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20now-brightgreen) ![Stars](https://img.shields.io/github/stars/Murtaza-omr/computer-vision-lab?style=social)
 
@@ -29,6 +29,6 @@ A fully real in-browser computer vision lab: upload your real image (or capture 
 - للسرعة تُعالج الصورة بحد أقصى 900 بكسل للضلع الأطول؛ الأبعاد الأصلية تظهر في اللوحة. / For speed, processing is capped at 900px on the longest side; original dimensions are shown on the dashboard.
 - كل الحسابات محلية؛ لا تُرفع صورتك لأي خادم. الأسئلة العامة لصابونة فقط تذهب لخادم صابونة. / All computation is local; your image is never uploaded. Only general Sabouna questions go to the Sabouna server.
 
-**الاعتماد / Credit:** المبرمج مرتضى / Programmer Mortada
+**الاعتماد / Credit:** المطور مرتضى / Developer Mortada
 
 Keywords: computer vision, image processing, Sobel, Otsu, K-Means segmentation, histogram equalization, morphology, رؤية حاسوبية, معالجة صور, كشف حواف, تجزئة صور
